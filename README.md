@@ -21,7 +21,7 @@ prevenção de conflitos de horário, recebimentos (dinheiro, PIX e cartão) e r
 ## Instalação e execução
 
 ```bash
-git clone <URL-DO-REPOSITORIO>
+git clone https://github.com/Xoacy/sgb-barbearia
 cd sgb
 pip install -e .                            # opcional; ou use PYTHONPATH=src
 python scripts/seed.py                      # cria data/sgb.json (carga inicial)
