@@ -1,0 +1,12 @@
+{
+  "servicos": [
+    {"id": "S001", "nome": "Corte", "preco": "40.00", "duracao_min": 30, "duracao_max": 40},
+    {"id": "S002", "nome": "Barba", "preco": "25.00", "duracao_min": 20, "duracao_max": 30}
+  ],
+  "usuarios": [
+    {"tipo": "Administrador", "id": "U001", "nome": "Francisco", "login": "francisco", "senha_inicial": "admin123"},
+    {"tipo": "Atendente", "id": "U002", "nome": "Atendente", "login": "atendente", "senha_inicial": "atende123"},
+    {"tipo": "Barbeiro", "id": "U003", "nome": "Barbeiro 1", "login": "barbeiro1", "senha_inicial": "barba123", "servicos": ["S001", "S002"]},
+    {"tipo": "Barbeiro", "id": "U004", "nome": "Barbeiro 2", "login": "barbeiro2", "senha_inicial": "barba456", "servicos": ["S001", "S002"]}
+  ]
+}

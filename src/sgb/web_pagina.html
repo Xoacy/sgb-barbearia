@@ -1,0 +1,71 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SGB – Barbearia do Filho</title>
+<style>
+:root{--navy:#12213A;--card:#1B2F52;--cream:#F3EEDF;--red:#C1272D;--gold:#E8C77D;--ok:#2e8b57}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--navy);font:15px/1.4 Georgia,serif}
+.band{height:14px;background:repeating-linear-gradient(115deg,var(--red) 0 20px,var(--cream) 20px 40px,#2B4C7E 40px 60px,var(--cream) 60px 80px)}
+header{background:var(--navy);color:var(--cream);padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+h1,h2,h3,button,label{font-family:Impact,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.04em;font-weight:400}
+h1{margin:0;font-size:26px}h1 small{color:var(--gold);font-size:14px;margin-left:8px}
+h2{margin:0 0 10px;font-size:18px;color:var(--red)}
+.relogio{color:var(--gold);font-size:20px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;padding:16px 24px}
+section{background:#fff;border-left:8px solid var(--red);border-radius:6px;padding:16px}
+.full{grid-column:1/-1}
+input,select{padding:7px;border:1px solid #bbb;border-radius:4px;font:inherit;max-width:100%}
+button{background:var(--navy);color:var(--cream);border:0;padding:8px 12px;border-radius:4px;cursor:pointer;font-size:13px}
+button:hover{background:var(--red)}button.s{padding:4px 8px;font-size:12px}button.g{background:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{background:var(--red);color:var(--cream);text-align:left;padding:6px}
+td{padding:6px;border-bottom:1px solid #ddd;vertical-align:top}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#ddd}
+.Agendado{background:#cfe0ff}.Aguardando{background:#ffe9a8}.Em.andamento,.EmAndamento{background:#ffd1a8}.Concluído{background:#c8ecd3}.Cancelado{background:#f4c3c3}
+#log{max-height:220px;overflow:auto;font-family:Consolas,monospace;font-size:13px;background:var(--navy);color:var(--cream);padding:10px;border-radius:4px}
+#log .e{color:#ff9d9d}#log .o{color:#a8e6b9}
+.hint{color:#666;font-size:13px}
+</style></head><body>
+<div class="band"></div>
+<header><h1>SGB <small>Barbearia do Filho · demonstração</small></h1>
+<div class="row" style="margin:0"><label>Agir como
+<select id="login"><option value="atendente">Atendente</option><option value="francisco">Francisco (proprietário)</option><option value="barbeiro1">Barbeiro 1</option><option value="barbeiro2">Barbeiro 2</option></select></label>
+<span class="relogio" id="agora"></span>
+<button onclick="post('avancar',{min:10})">+10 min</button><button onclick="post('avancar',{min:30})">+30 min</button>
+<button onclick="if(confirm('Reiniciar a demonstração?'))post('reiniciar',{})">Reiniciar</button></div></header>
+<main>
+<section><h2>Nova reserva (telefone)</h2>
+<div class="row"><input id="rc" placeholder="Nome do cliente"><select id="rb"></select><select id="rs"></select><input id="rh" type="time" value="08:30" step="600"></div>
+<button onclick="post('reservar',{cliente:v('rc'),barbeiro_id:v('rb'),servico_id:v('rs'),hora:v('rh')})">Reservar</button>
+<p class="hint">Dica: reserve às 08:30 e tente outra no mesmo horário com o mesmo barbeiro para ver o bloqueio de conflito.</p></section>
+<section><h2>Chegada presencial (fila)</h2>
+<div class="row"><input id="fc" placeholder="Nome do cliente"><select id="fs"></select><select id="fb"></select></div>
+<button onclick="post('chegar',{cliente:v('fc'),servico_id:v('fs'),barbeiro_id:v('fb')})">Entrar na fila</button>
+<table style="margin-top:10px"><thead><tr><th>Cliente</th><th>Serviço</th><th>Situação</th><th></th></tr></thead><tbody id="fila"></tbody></table></section>
+<section class="full"><h2>Agenda do dia</h2>
+<table><thead><tr><th>Horário</th><th>Barbeiro</th><th>Cliente</th><th>Serviço</th><th>Estado</th><th>Financeiro</th><th>Ações</th></tr></thead><tbody id="ag"></tbody></table></section>
+<section><h2>Resumo gerencial</h2><button onclick="post('resumo',{})">Ver resumo do dia</button>
+<p class="hint">Só o proprietário pode ver. Troque “Agir como” para Atendente e tente: o sistema nega.</p></section>
+<section><h2>Registro de operações</h2><div id="log"></div><p class="hint" id="hist"></p></section>
+</main>
+<script>
+const v=id=>document.getElementById(id).value;
+const $=id=>document.getElementById(id);
+const log=(m,ok)=>{const d=document.createElement('div');d.className=ok?'o':'e';d.textContent=(ok?'✔ ':'✖ ')+m;$('log').prepend(d)};
+async function post(a,d){d.login=v('login');
+ const r=await fetch('/api/'+a,{method:'POST',body:JSON.stringify(d)});const j=await r.json();log(j.msg,j.ok);load()}
+async function pay(id,saldo){const val=prompt('Valor recebido (R$)',saldo);if(!val)return;const m=prompt('Meio: Dinheiro, PIX ou Cartão','PIX');if(!m)return;post('receber',{id,valor:val.replace(',','.'),meio:m})}
+async function desc(id){const val=prompt('Desconto (R$)','5');if(val)post('desconto',{id,valor:val.replace(',','.')})}
+function btn(t,f,c){return `<button class="s ${c||''}" onclick="${f}">${t}</button> `}
+async function load(){const e=await (await fetch('/api/estado')).json();
+ $('agora').textContent=e.agora;
+ const opt=(l,k)=>l.map(x=>`<option value="${x.id}">${x.nome}</option>`).join('');
+ if(!$('rb').options.length){$('rb').innerHTML=opt(e.barbeiros);$('rs').innerHTML=opt(e.servicos);$('fs').innerHTML=opt(e.servicos);$('fb').innerHTML='<option value="">Qualquer barbeiro</option>'+opt(e.barbeiros)}
+ $('ag').innerHTML=e.atendimentos.map(a=>{let b='';
+  if(a.estado=='Agendado')b+=btn('Chegou',`post('confirmar_chegada',{id:'${a.id}'})`)+btn('Cancelar',`post('cancelar',{id:'${a.id}'})`);
+  if(a.estado=='Agendado'||a.estado=='Aguardando')b+=btn('Iniciar',`post('iniciar',{id:'${a.id}'})`,'g');
+  if(a.estado=='Em andamento')b+=btn('Concluir',`post('concluir',{id:'${a.id}'})`,'g');
+  if(a.estado=='Concluído'||a.estado=='Em andamento')b+=btn('Desconto',`desc('${a.id}')`)+btn('Receber',`pay('${a.id}','${a.saldo}')`);
+  return `<tr><td>${a.inicio}–${a.fim}</td><td>${a.barbeiro}</td><td>${a.cliente} <small>(${a.origem})</small></td><td>${a.servico}</td><td><span class="tag ${a.estado.replace(' ','')}">${a.estado}</span>${a.atrasado?' ⚠ atrasado':''}</td><td>R$ ${a.devido} · pago ${a.recebido} · ${a.financeiro}</td><td>${b}</td></tr>`}).join('')||'<tr><td colspan=7>Nenhum atendimento ainda.</td></tr>';
+ $('fila').innerHTML=e.fila.map(f=>`<tr><td>${f.cliente}<br><small>chegou ${f.chegada}</small></td><td>${f.servico}</td><td>${f.tipo=='ENCAIXE'?'Encaixe agora com '+f.barbeiro:f.tipo=='ESPERA'?'Espera '+f.espera+' min ('+f.barbeiro+' às '+f.inicio+')':'Indisponível hoje'}</td><td>${f.tipo!='INDISPONIVEL'?btn('Encaixar',`post('encaixar',{id:'${f.id}'})`,'g'):''}${btn('Sair',`post('desistir',{id:'${f.id}'})`)}</td></tr>`).join('')||'<tr><td colspan=4>Fila vazia.</td></tr>';
+ $('hist').textContent=e.historico+' registros de histórico (rastreabilidade, RF11)'}
+load();
+</script></body></html>

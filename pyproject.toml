@@ -1,0 +1,19 @@
+[project]
+name = "sgb"
+version = "2.1.0"
+description = "SGB – Sistema de Agendamento e Gestão para Barbearia (Barbearia do Filho)"
+requires-python = ">=3.10"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+sgb = ["web_pagina.html"]

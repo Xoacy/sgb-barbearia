@@ -1,0 +1,19 @@
+COMO MOSTRAR O SISTEMA (sem digitar comandos)
+
+1. Extraia o ZIP (botão direito > Extrair tudo).
+2. Abra a pasta "sgb" e dê dois cliques em INICIAR_DEMO.bat.
+   - Se aparecer "Python não encontrado", instale o Python (python.org/downloads)
+     marcando a opção "Add Python to PATH" e repita.
+3. O navegador abre sozinho na tela do sistema. Não feche a janela preta.
+
+PASSO A PASSO NA TELA (3 minutos)
+ A) Reserva: escreva um nome, escolha Barbeiro 1, Corte, 08:30 e clique RESERVAR.
+ B) Conflito: reserve outro cliente no MESMO horário e barbeiro. O sistema recusa
+    (veja a mensagem vermelha em "Registro de operações").
+ C) Fila: em "Chegada presencial" escreva um nome e clique ENTRAR NA FILA,
+    depois ENCAIXAR.
+ D) Na "Agenda do dia", clique INICIAR e depois CONCLUIR no atendimento.
+ E) Clique RECEBER (digite o valor e o meio: Dinheiro, PIX ou Cartão).
+ F) Em "Agir como" escolha Atendente e clique VER RESUMO: o sistema nega.
+    Troque para Francisco e clique de novo: mostra o resumo.
+ G) REINICIAR zera tudo para repetir.

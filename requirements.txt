@@ -1,0 +1,3 @@
+# O sistema usa apenas a biblioteca padrão do Python 3.10+.
+# Opcional, para rodar os testes com pytest:
+# pytest>=7
